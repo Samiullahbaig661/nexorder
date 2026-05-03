@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}NexOrder{% endblock %} — Advanced E-Commerce Engine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #07090f;
+      --surface:   #0e1018;
+      --card:      #141720;
+      --card2:     #1a1f2e;
+      --border:    #1f2535;
+      --border2:   #2a3045;
+      --accent:    #4f7cff;
+      --accent-g:  #00e5b0;
+      --accent-r:  #ff5c5c;
+      --accent-y:  #ffcb47;
+      --accent-p:  #b06fff;
+      --text:      #dde3f5;
+      --muted:     #5a6380;
+      --muted2:    #8892b0;
+      --radius:    16px;
+      --radius-sm: 10px;
+      --nav-h:     64px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+
+    /* ══ NAVBAR ══════════════════════════════════════════════════════════════ */
+    #navbar {
+      height: var(--nav-h);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(7,9,15,.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s;
+      display: flex; align-items: center;
+    }
+    #navbar.scrolled { border-bottom-color: var(--border); }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 28px;
+      display: flex; align-items: center; width: 100%; gap: 10px;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem; font-weight: 800;
+      letter-spacing: -0.5px; margin-right: 36px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-logo sup {
+      font-size: .5rem; color: var(--accent-g); font-weight: 700;
+      vertical-align: super; margin-left: 2px;
+    }
+    .nav-links { display: flex; gap: 4px; flex: 1; }
+    .nav-links a {
+      font-size: .88rem; font-weight: 500; color: var(--muted2);
+      padding: 7px 14px; border-radius: 8px;
+      transition: color .2s, background .2s;
+      position: relative;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .nav-links a.active { color: var(--text); }
+    .nav-links a.active::after {
+      content: ''; position: absolute; bottom: -2px; left: 14px; right: 14px;
+      height: 2px; background: var(--accent); border-radius: 2px;
+    }
+    .nav-cta {
+      margin-left: auto;
+      background: var(--accent); color: #fff;
+      padding: 8px 20px; border-radius: 8px;
+      font-size: .86rem; font-weight: 600;
+      transition: opacity .2s, transform .1s;
+    }
+    .nav-cta:hover { opacity: .85; transform: translateY(-1px); }
+    .nav-burger { display: none; background: none; border: none; color: var(--text); cursor: pointer; font-size: 1.4rem; margin-left: auto; }
+    .nav-mobile { display: none; }
+
+    /* ══ PAGE WRAPPER ════════════════════════════════════════════════════════ */
+    main { flex: 1; padding-top: var(--nav-h); }
+
+    /* ══ FOOTER ══════════════════════════════════════════════════════════════ */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 52px 28px 28px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+    }
+    .footer-brand .logo { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .footer-brand .logo span { color: var(--accent); }
+    .footer-brand p { color: var(--muted); font-size: .86rem; margin-top: 10px; line-height: 1.7; max-width: 260px; }
+    .footer-col h4 { font-family: 'Syne', sans-serif; font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .footer-col a { display: block; color: var(--muted2); font-size: .88rem; margin-bottom: 10px; transition: color .2s; }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom {
+      max-width: 1200px; margin: 36px auto 0;
+      padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .8rem; color: var(--muted);
+    }
+    .footer-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ftag {
+      padding: 3px 10px; border-radius: 6px; font-size: .72rem; font-weight: 600;
+      border: 1px solid var(--border2); color: var(--muted2);
+    }
+
+    /* ══ SHARED UTILITIES ════════════════════════════════════════════════════ */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+    .section { padding: 80px 0; }
+    .section-sm { padding: 48px 0; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 99px;
+    }
+    .tag-blue  { background: rgba(79,124,255,.12); color: var(--accent);   border: 1px solid rgba(79,124,255,.2); }
+    .tag-green { background: rgba(0,229,176,.12);  color: var(--accent-g); border: 1px solid rgba(0,229,176,.2); }
+    .tag-red   { background: rgba(255,92,92,.12);  color: var(--accent-r); border: 1px solid rgba(255,92,92,.2); }
+    .tag-yellow{ background: rgba(255,203,71,.12); color: var(--accent-y); border: 1px solid rgba(255,203,71,.2); }
+    .tag-purple{ background: rgba(176,111,255,.12);color: var(--accent-p); border: 1px solid rgba(176,111,255,.2); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 24px; border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #6b8fff; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(79,124,255,.35); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-green { background: var(--accent-g); color: #07090f; }
+    .btn-green:hover { opacity: .88; transform: translateY(-1px); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glow-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: .4; margin: 0;
+    }
+
+    /* ══ ANIMATIONS ══════════════════════════════════════════════════════════ */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:none } }
+    @keyframes fadeIn   { from { opacity:0 } to { opacity:1 } }
+    @keyframes pulse    { 0%,100% { opacity:1 } 50% { opacity:.5 } }
+    @keyframes float    { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-8px) } }
+    @keyframes spin     { to { transform:rotate(360deg) } }
+    .anim-up  { animation: fadeUp .5s ease both; }
+    .anim-in  { animation: fadeIn .4s ease both; }
+    .d1 { animation-delay: .1s } .d2 { animation-delay: .2s }
+    .d3 { animation-delay: .3s } .d4 { animation-delay: .4s }
+
+    /* ══ RESPONSIVE ══════════════════════════════════════════════════════════ */
+    @media(max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-burger { display: block; }
+      .nav-mobile.open {
+        display: flex; flex-direction: column; gap: 4px;
+        position: fixed; top: var(--nav-h); left: 0; right: 0;
+        background: var(--surface); border-bottom: 1px solid var(--border);
+        padding: 16px 20px;
+      }
+      .nav-mobile.open a {
+        color: var(--muted2); padding: 10px 14px; border-radius: 8px;
+        font-size: .95rem; font-weight: 500;
+        transition: background .2s;
+      }
+      .nav-mobile.open a:hover { background: var(--card); color: var(--text); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1/-1; }
+    }
+    @media(max-width:500px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Nex<span>Order</span><sup>v2</sup></a>
+    <div class="nav-links">
+      <a href="/"           class="{% if active=='home' %}active{% endif %}">Home</a>
+      <a href="/about"      class="{% if active=='about' %}active{% endif %}">About</a>
+      <a href="/patterns"   class="{% if active=='patterns' %}active{% endif %}">Patterns</a>
+      <a href="/docs"       class="{% if active=='docs' %}active{% endif %}">Docs</a>
+      <a href="/contact"    class="{% if active=='contact' %}active{% endif %}">Contact</a>
+    </div>
+    <a href="/patterns" class="nav-cta">Try Demo →</a>
+    <button class="nav-burger" onclick="toggleMobile()" aria-label="Menu">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/patterns">Patterns Demo</a>
+    <a href="/docs">Documentation</a>
+    <a href="/contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ══ PAGE CONTENT ═══════════════════════════════════════════════════════════ -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════════════════════ -->
+<div class="glow-line"></div>
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Nex<span>Order</span></div>
+      <p>A production-grade demonstration of Software Design & Architecture patterns built with Python, Flask, and modern design principles.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <a href="/">Home</a>
+      <a href="/about">About Project</a>
+      <a href="/patterns">Live Demos</a>
+      <a href="/docs">Documentation</a>
+    </div>
+    <div class="footer-col">
+      <h4>Patterns</h4>
+      <a href="/patterns#factory">Factory Method</a>
+      <a href="/patterns#decorator">Decorator</a>
+      <a href="/patterns#strategy">Strategy</a>
+      <a href="/patterns#observer">Observer</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="/docs">Architecture Guide</a>
+      <a href="/contact">Get In Touch</a>
+      <a href="https://flask.palletsprojects.com" target="_blank">Flask Docs</a>
+      <a href="https://refactoring.guru/design-patterns" target="_blank">GoF Reference</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NexOrder — SDA Project. Built with Python + Flask.</span>
+    <div class="footer-tags">
+      <span class="ftag">Python 3.12</span>
+      <span class="ftag">Flask 3.0</span>
+      <span class="ftag">GoF Patterns</span>
+      <span class="ftag">SOLID</span>
+      <span class="ftag">ABC</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+  });
+  // Mobile menu
+  function toggleMobile() {
+    document.getElementById('navMobile').classList.toggle('open');
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

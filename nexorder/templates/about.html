@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block extra_head %}
+<style>
+  .page-hero {
+    padding: 72px 0 56px;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(176,111,255,.1) 0%, transparent 60%);
+    text-align: center;
+  }
+  .page-hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; margin-top: 14px; margin-bottom: 16px; }
+  .page-hero p  { color: var(--muted2); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+  /* ── SOLID cards ── */
+  .solid-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; }
+  .solid-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 16px; text-align: center;
+    transition: border-color .2s, transform .2s;
+  }
+  .solid-card:hover { border-color: var(--accent-p); transform: translateY(-3px); }
+  .solid-letter { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--accent-p); }
+  .solid-word   { font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:6px 0; }
+  .solid-desc   { font-size:.78rem; color:var(--muted2); line-height:1.5; }
+
+  /* ── Team / Project info ── */
+  .info-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; }
+  .info-text h2 { font-size:1.7rem; font-weight:800; letter-spacing:-.5px; margin-bottom:16px; }
+  .info-text p  { color:var(--muted2); line-height:1.8; margin-bottom:14px; font-size:.95rem; }
+  .info-sidebar {}
+  .info-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+  }
+  .info-box h4 { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:14px; }
+  .info-row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:.88rem; }
+  .info-row:last-child { border:none; }
+  .info-row .label { color:var(--muted2); }
+  .info-row .val   { font-weight:600; font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--accent); }
+
+  /* ── Architecture diagram ── */
+  .arch-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem; line-height: 2; color: var(--muted2);
+    overflow-x: auto;
+  }
+  .arch-box .hl  { color: var(--accent); }
+  .arch-box .hl2 { color: var(--accent-g); }
+  .arch-box .hl3 { color: var(--accent-y); }
+  .arch-box .cm  { color: var(--muted); }
+
+  /* ── Timeline ── */
+  .timeline { position:relative; padding-left:28px; }
+  .timeline::before { content:''; position:absolute; left:0; top:6px; bottom:6px; width:2px; background:var(--border2); }
+  .tl-item { position:relative; margin-bottom:32px; }
+  .tl-item::before {
+    content:''; position:absolute; left:-35px; top:4px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--accent); border:3px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .tl-item h4 { font-size:.95rem; font-weight:700; margin-bottom:5px; }
+  .tl-item p  { font-size:.85rem; color:var(--muted2); line-height:1.6; }
+  .tl-tag { font-size:.72rem; font-weight:700; color:var(--accent); background:rgba(79,124,255,.1); padding:2px 8px; border-radius:5px; margin-right:8px; }
+
+  @media(max-width:900px) {
+    .solid-grid { grid-template-columns:repeat(3,1fr); }
+    .info-grid  { grid-template-columns:1fr; }
+  }
+  @media(max-width:500px) {
+    .solid-grid { grid-template-columns:repeat(2,1fr); }
+    .page-hero h1 { font-size:2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="tag tag-purple">About This Project</span>
+    <h1>NexOrder — The Architecture</h1>
+    <p>Built to demonstrate that design patterns are not academic theory — they are practical tools for building maintainable, scalable software.</p>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<!-- ── SOLID Principles ─────────────────────────────────────────────────── -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:40px">
+      <span class="tag tag-purple">Foundation</span>
+      <h2 style="font-size:1.9rem;font-weight:800;margin-top:12px;letter-spacing:-.5px">SOLID Principles Applied</h2>
+      <p style="color:var(--muted2);margin-top:10px">Every class in NexOrder was written with these five principles in mind.</p>
+    </div>
+    <div class="solid-grid">
+      <div class="solid-card">
+        <div class="solid-letter">S</div>
+        <div class="solid-word">Single Responsibility</div>
+        <div class="solid-desc">Each class does one thing — Factory creates, Decorator wraps, Observer notifies.</div>
+      </div>
+      <div class="solid-card">
+        <div class="solid-letter">O</div>
+        <div class="solid-word">Open / Closed</div>
+        <div class="solid-desc">Add a new Decorator or Observer without modifying existing code — just extend.</div>
+      </div>
+      <div class="solid-card">
+        <div class="solid-letter">L</div>
+        <div class="solid-word">Liskov Substitution</div>
+        <div class="solid-desc">Any DiscountStrategy or OrderDecorator can replace another without breaking the system.</div>
+      </div>
+      <div class="solid-card">
+        <div class="solid-letter">I</div>
+        <div class="solid-word">Interface Segregation</div>
+        <div class="solid-desc">Thin ABCs in interfaces.py — clients only depend on methods they actually use.</div>
+      </div>
+      <div class="solid-card">
+        <div class="solid-letter">D</div>
+        <div class="solid-word">Dependency Inversion</div>
+        <div class="solid-desc">Routes depend on abstractions (UserInterface, DiscountStrategy), never on concrete classes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Project Info + Architecture ─────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="info-grid">
+      <div class="info-text">
+        <span class="tag tag-blue" style="margin-bottom:16px;display:inline-flex">Project Overview</span>
+        <h2>Why NexOrder?</h2>
+        <p>NexOrder was designed as a university-grade SDA project that goes beyond simple diagrams. Rather than explaining patterns in isolation, every pattern here solves a real problem inside an e-commerce domain.</p>
+        <p>The <strong style="color:var(--text)">Factory Method</strong> solves role-based object creation. The <strong style="color:var(--text)">Decorator</strong> handles dynamic order pricing without subclass explosion. The <strong style="color:var(--text)">Strategy</strong> makes discount algorithms pluggable. The <strong style="color:var(--text)">Observer</strong> decouples order events from notification side-effects.</p>
+        <p>The result is a codebase where adding a new shipping option, discount rule, or notification channel requires zero modification to existing files — only new classes.</p>
+
+        <div style="margin-top:32px">
+          <span class="tag tag-green" style="margin-bottom:16px;display:inline-flex">Development Timeline</span>
+          <div class="timeline">
+            <div class="tl-item">
+              <h4><span class="tl-tag">Phase 1</span> Interfaces & ABCs</h4>
+              <p>Defined all Abstract Base Classes in core/interfaces.py — the foundation every pattern builds on.</p>
+            </div>
+            <div class="tl-item">
+              <h4><span class="tl-tag">Phase 2</span> Pattern Implementation</h4>
+              <p>Factory, Decorator, Strategy, and Observer implemented with full type hints and docstrings.</p>
+            </div>
+            <div class="tl-item">
+              <h4><span class="tl-tag">Phase 3</span> Flask Integration</h4>
+              <p>Blueprint routes wired all patterns to REST API endpoints — separation of concerns maintained.</p>
+            </div>
+            <div class="tl-item">
+              <h4><span class="tl-tag">Phase 4</span> UI & Multi-Page Website</h4>
+              <p>Complete multi-page frontend added — Home, About, Docs, Patterns Demo, Contact — all sharing one base layout.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-sidebar">
+        <div class="info-box">
+          <h4>Project Stats</h4>
+          <div class="info-row"><span class="label">Framework</span><span class="val">Flask 3.0</span></div>
+          <div class="info-row"><span class="label">Language</span><span class="val">Python 3.12</span></div>
+          <div class="info-row"><span class="label">Patterns</span><span class="val">4 GoF</span></div>
+          <div class="info-row"><span class="label">ABCs</span><span class="val">6 interfaces</span></div>
+          <div class="info-row"><span class="label">Concrete Classes</span><span class="val">16+</span></div>
+          <div class="info-row"><span class="label">Pages</span><span class="val">5</span></div>
+          <div class="info-row"><span class="label">API Endpoints</span><span class="val">5</span></div>
+        </div>
+        <div class="info-box">
+          <h4>File Structure</h4>
+          <div class="arch-box" style="padding:16px;font-size:.75rem;line-height:1.8">
+<span class="hl">nexorder/</span>
+├── <span class="hl2">app.py</span>
+├── core/
+│   ├── <span class="hl3">interfaces.py</span>
+│   └── patterns/
+│       ├── factory.py
+│       ├── decorator.py
+│       ├── strategy.py
+│       └── observer.py
+├── routes/
+│   └── main.py
+└── templates/
+    ├── <span class="cm">base.html</span>
+    ├── home.html
+    ├── about.html
+    ├── patterns.html
+    ├── docs.html
+    └── contact.html
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexOrder — SDA Pattern Demo</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0b0d12;
+      --surface:  #13161f;
+      --card:     #1a1e2d;
+      --border:   #252a3a;
+      --accent:   #5b6fff;
+      --accent2:  #00d4aa;
+      --accent3:  #ff6b6b;
+      --accent4:  #ffd93d;
+      --text:     #e4e8f5;
+      --muted:    #6b7494;
+      --radius:   14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    .nexnav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .nexnav .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; }
+    .nexnav .logo span { color: var(--accent); }
+    .nexnav .badge-pill {
+      background: rgba(91,111,255,.15); color: var(--accent);
+      border: 1px solid rgba(91,111,255,.3);
+      padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 600;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center; padding: 56px 24px 36px;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(91,111,255,.12) 0%, transparent 70%);
+    }
+    .hero h1 { font-size: 2.6rem; font-weight: 700; letter-spacing: -1px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); margin-top: 10px; font-size: 1rem; max-width: 520px; margin-inline: auto; }
+
+    /* ── Pattern tabs ── */
+    .pattern-tabs {
+      display: flex; gap: 8px; padding: 0 28px 0;
+      overflow-x: auto; border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .pattern-tabs button {
+      background: none; border: none; color: var(--muted);
+      font-family: inherit; font-size: .9rem; font-weight: 500;
+      padding: 14px 20px; cursor: pointer; white-space: nowrap;
+      border-bottom: 2px solid transparent; transition: .2s;
+    }
+    .pattern-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .pattern-tabs button:hover:not(.active) { color: var(--text); }
+
+    /* ── Main layout ── */
+    .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
+
+    /* ── Pattern header ── */
+    .p-header {
+      display: flex; align-items: flex-start; gap: 20px;
+      padding: 24px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 24px;
+    }
+    .p-badge {
+      width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .p-badge.factory  { background: rgba(91,111,255,.15); }
+    .p-badge.decorator{ background: rgba(0,212,170,.15); }
+    .p-badge.strategy { background: rgba(255,107,107,.15); }
+    .p-badge.observer { background: rgba(255,217,61,.15); }
+    .p-header h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+    .p-header p  { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .type-tag {
+      display: inline-block; font-size: .7rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
+      background: rgba(91,111,255,.15); color: var(--accent);
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+    }
+    .form-card label { font-size: .82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: block; }
+    .form-card input, .form-card select {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 11px 14px;
+      font-family: inherit; font-size: .92rem; outline: none; transition: border .2s;
+    }
+    .form-card input:focus, .form-card select:focus { border-color: var(--accent); }
+    .form-card input::placeholder { color: var(--muted); }
+    .form-card select option { background: var(--surface); }
+
+    /* ── Checkbox group ── */
+    .check-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .check-item {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      transition: border .2s, background .2s; font-size: .88rem;
+    }
+    .check-item input[type=checkbox] { accent-color: var(--accent2); width: 16px; height: 16px; }
+    .check-item:has(input:checked) { border-color: var(--accent2); background: rgba(0,212,170,.07); }
+
+    /* ── Buttons ── */
+    .btn-nx {
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px; padding: 11px 26px;
+      font-family: inherit; font-size: .92rem; font-weight: 600;
+      cursor: pointer; transition: opacity .15s, transform .1s;
+    }
+    .btn-nx:hover  { opacity: .88; }
+    .btn-nx:active { transform: scale(.97); }
+    .btn-nx.green  { background: var(--accent2); color: #0b0d12; }
+    .btn-nx.red    { background: var(--accent3); }
+    .btn-nx.yellow { background: var(--accent4); color: #0b0d12; }
+
+    /* ── Result box ── */
+    .result-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-top: 20px;
+      display: none;
+    }
+    .result-box.show { display: block; animation: fadeUp .25s ease; }
+    .result-title { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+    .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-key { color: var(--muted); }
+    .kv-val { font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: .85rem; }
+    .kv-val.green  { color: var(--accent2); }
+    .kv-val.accent { color: var(--accent); }
+    .kv-val.yellow { color: var(--accent4); }
+    .kv-val.red    { color: var(--accent3); }
+
+    /* ── Log lines (Observer) ── */
+    .log-line {
+      background: var(--bg); border-left: 3px solid var(--accent);
+      padding: 9px 14px; margin-bottom: 8px; border-radius: 0 8px 8px 0;
+      font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--text);
+      line-height: 1.5;
+    }
+    .log-line:nth-child(2) { border-left-color: var(--accent2); }
+    .log-line:nth-child(3) { border-left-color: var(--accent4); }
+    .log-line:nth-child(4) { border-left-color: var(--accent3); }
+
+    /* ── Permission pills ── */
+    .perm-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: .78rem; font-weight: 600; margin: 3px;
+      background: rgba(91,111,255,.12); color: var(--accent); border: 1px solid rgba(91,111,255,.2);
+    }
+
+    /* ── Loading spinner ── */
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg) } }
+
+    /* ── Grid ── */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width: 640px) { .g2 { grid-template-columns: 1fr; } .hero h1 { font-size: 1.8rem; } }
+    .mt { margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="nexnav">
+  <div class="logo">Nex<span>Order</span></div>
+  <span class="badge-pill">SDA Design Patterns</span>
+  <span class="badge-pill" style="margin-left:auto; color:var(--accent2); background:rgba(0,212,170,.1); border-color:rgba(0,212,170,.3);">Flask + Python</span>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Advanced E-Commerce<br><span>& Logistics Engine</span></h1>
+  <p>Live demonstration of 4 Gang-of-Four design patterns in a production-grade Python architecture.</p>
+</div>
+
+<!-- Pattern Tabs -->
+<div class="pattern-tabs">
+  <button class="active" onclick="switchTab('factory',this)">🏭 Factory Method</button>
+  <button onclick="switchTab('decorator',this)">🎁 Decorator</button>
+  <button onclick="switchTab('strategy',this)">💡 Strategy</button>
+  <button onclick="switchTab('observer',this)">📡 Observer</button>
+</div>
+
+<div class="main">
+
+  <!-- ── 1. FACTORY ── -->
+  <div id="factory" class="panel active">
+    <div class="p-header">
+      <div class="p-badge factory">🏭</div>
+      <div>
+        <span class="type-tag">Creational</span>
+        <h2>Factory Method Pattern</h2>
+        <p>AccountFactory instantiates the correct User subclass (Customer / Vendor / Admin) based on a role string. Client code never imports concrete classes — it depends only on the UserInterface ABC.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="g2">
+        <div>
+          <label>Full Name</label>
+          <input id="f-name" type="text" placeholder="Ali Hassan" value="Ali Hassan"/>
+        </div>
+        <div>
+          <label>Email</label>
+          <input id="f-email" type="email" placeholder="ali@nexorder.io" value="ali@nexorder.io"/>
+        </div>
+      </div>
+      <div class="mt">
+        <label>User Role</label>
+        <select id="f-role">
+          <option value="customer">🛒 Customer</option>
+          <option value="vendor">🏪 Vendor</option>
+          <option value="admin">⚙️ Admin</option>
+        </select>
+      </div>
+      <div class="mt">
+        <button class="btn-nx" onclick="runFactory()">Create User via Factory</button>
+      </div>
+      <div class="result-box" id="factory-result">
+        <div class="result-title">Factory Output</div>
+        <div id="factory-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 2. DECORATOR ── -->
+  <div id="decorator" class="panel">
+    <div class="p-header">
+      <div class="p-badge decorator">🎁</div>
+      <div>
+        <span class="type-tag" style="color:var(--accent2);background:rgba(0,212,170,.12);border-color:rgba(0,212,170,.2)">Structural</span>
+        <h2>Decorator Pattern</h2>
+        <p>BaseOrder is wrapped by OrderDecorator subclasses at runtime. Each wrapper adds its surcharge to get_cost() — creating a dynamic price chain without subclass explosion.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="g2">
+        <div>
+          <label>Product Name</label>
+          <input id="d-product" type="text" value="Wireless Headphones"/>
+        </div>
+        <div>
+          <label>Base Price ($)</label>
+          <input id="d-price" type="number" value="99.99" min="1" step="0.01"/>
+        </div>
+      </div>
+      <div class="mt">
+        <label>Add-Ons (Select Decorators)</label>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" value="express"/> Express Delivery (+$15)</label>
+          <label class="check-item"><input type="checkbox" value="insurance"/> Shipment Insurance (+2%)</label>
+          <label class="check-item"><input type="checkbox" value="gift_wrap"/> Gift Wrap (+$5)</label>
+          <label class="check-item"><input type="checkbox" value="carbon"/> Carbon Neutral (+$2)</label>
+        </div>
+      </div>
+      <div class="mt">
+        <button class="btn-nx green" onclick="runDecorator()">Build Decorated Order</button>
+      </div>
+      <div class="result-box" id="decorator-result">
+        <div class="result-title">Decorator Chain Output</div>
+        <div id="decorator-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 3. STRATEGY ── -->
+  <div id="strategy" class="panel">
+    <div class="p-header">
+      <div class="p-badge strategy">💡</div>
+      <div>
+        <span class="type-tag" style="color:var(--accent3);background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.2)">Behavioral</span>
+        <h2>Strategy Pattern</h2>
+        <p>DiscountStrategy interface is implemented by multiple concrete algorithms (Black Friday, Seasonal, First Order…). The checkout pipeline receives any strategy object and calls apply_discount() — zero coupling to specific logic.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="g2">
+        <div>
+          <label>Order Subtotal ($)</label>
+          <input id="s-total" type="number" value="150.00" min="1" step="0.01"/>
+        </div>
+        <div>
+          <label>Discount Strategy</label>
+          <select id="s-strategy">
+            <option value="none">No Discount</option>
+            <option value="black_friday">🖤 Black Friday (30% Off)</option>
+            <option value="first_order">🎉 First Order (15% Off)</option>
+            <option value="seasonal">🌸 Seasonal Sale (5–20% Tiered)</option>
+            <option value="percent_10">10% Off</option>
+            <option value="flat_20">$20 Flat Off</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt">
+        <button class="btn-nx red" onclick="runStrategy()">Apply Strategy at Checkout</button>
+      </div>
+      <div class="result-box" id="strategy-result">
+        <div class="result-title">Strategy Output</div>
+        <div id="strategy-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4. OBSERVER ── -->
+  <div id="observer" class="panel">
+    <div class="p-header">
+      <div class="p-badge observer">📡</div>
+      <div>
+        <span class="type-tag" style="color:var(--accent4);background:rgba(255,217,61,.12);border-color:rgba(255,217,61,.2)">Behavioral</span>
+        <h2>Observer Pattern</h2>
+        <p>OrderSubject maintains a list of Observers (Email, SMS, Warehouse, Analytics). On change_status(), every attached observer's update() is called automatically — fully decoupled publish-subscribe.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="g2">
+        <div>
+          <label>Order ID</label>
+          <input id="o-id" type="text" value="ORD-7842"/>
+        </div>
+        <div>
+          <label>Customer Phone</label>
+          <input id="o-phone" type="text" value="+92-300-1234567"/>
+        </div>
+      </div>
+      <div class="g2 mt">
+        <div>
+          <label>Customer Name</label>
+          <input id="o-customer" type="text" value="Ali Hassan"/>
+        </div>
+        <div>
+          <label>Product</label>
+          <input id="o-product" type="text" value="Wireless Headphones"/>
+        </div>
+      </div>
+      <div class="g2 mt">
+        <div>
+          <label>Order Total ($)</label>
+          <input id="o-total" type="number" value="119.99"/>
+        </div>
+        <div>
+          <label>New Status</label>
+          <select id="o-status">
+            <option value="confirmed">confirmed</option>
+            <option value="processing">processing</option>
+            <option value="shipped">shipped</option>
+            <option value="delivered">delivered</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt">
+        <button class="btn-nx yellow" onclick="runObserver()">Fire Notification Event</button>
+      </div>
+      <div class="result-box" id="observer-result">
+        <div class="result-title">Observer Broadcast Log</div>
+        <div id="observer-content"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  // ── Tab switching ────────────────────────────────────────────────────────────
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.pattern-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Shared fetch helper ──────────────────────────────────────────────────────
+  async function callAPI(endpoint, body) {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return res.json();
+  }
+
+  function showResult(boxId, html) {
+    const box = document.getElementById(boxId);
+    box.classList.add('show');
+    document.getElementById(boxId.replace('-result','-content')).innerHTML = html;
+  }
+
+  function kv(key, val, cls='') {
+    return `<div class="kv-row"><span class="kv-key">${key}</span><span class="kv-val ${cls}">${val}</span></div>`;
+  }
+
+  function setBtn(btn, loading) {
+    if (loading) {
+      btn.dataset.orig = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>Processing…';
+      btn.disabled = true;
+    } else {
+      btn.innerHTML = btn.dataset.orig;
+      btn.disabled = false;
+    }
+  }
+
+  // ── 1. Factory ────────────────────────────────────────────────────────────────
+  async function runFactory() {
+    const btn = event.target;
+    setBtn(btn, true);
+    try {
+      const data = await callAPI('/api/create-user', {
+        user_type: document.getElementById('f-role').value,
+        name:  document.getElementById('f-name').value,
+        email: document.getElementById('f-email').value,
+      });
+      const u = data.user;
+      const perms = data.permissions.map(p => `<span class="perm-pill">${p}</span>`).join('');
+      const widgets = u.widgets.map(w => `<span class="perm-pill" style="color:var(--accent2);border-color:rgba(0,212,170,.2);background:rgba(0,212,170,.08)">${w}</span>`).join('');
+      let html = kv('Pattern', 'Factory Method — AccountFactory.create_user()', 'accent');
+      html += kv('Concrete Class', `${u.icon} ${u.role.charAt(0).toUpperCase()+u.role.slice(1)}User`, 'green');
+      html += kv('Name / Email', `${u.name} &nbsp;·&nbsp; ${u.email}`);
+      html += kv('Dashboard Widgets', widgets);
+      html += kv('Permissions', perms);
+      showResult('factory-result', html);
+    } catch(e) { alert('API Error: '+e.message); }
+    setBtn(btn, false);
+  }
+
+  // ── 2. Decorator ──────────────────────────────────────────────────────────────
+  async function runDecorator() {
+    const btn = event.target;
+    setBtn(btn, true);
+    const addOns = [...document.querySelectorAll('.check-group input:checked')].map(c => c.value);
+    try {
+      const data = await callAPI('/api/build-order', {
+        product:    document.getElementById('d-product').value,
+        base_price: parseFloat(document.getElementById('d-price').value),
+        add_ons:    addOns,
+      });
+      const base = parseFloat(document.getElementById('d-price').value);
+      const savings_label = addOns.length ? `${addOns.length} decorator(s) chained` : 'No decorators applied';
+      let html = kv('Pattern', 'Decorator — build_order() chain', 'accent');
+      html += kv('Decorator Chain', data.description);
+      html += kv('Base Price', `$${base.toFixed(2)}`);
+      html += kv('Final Cost', `$${data.cost.toFixed(2)}`, 'green');
+      html += kv('Add-ons', savings_label, 'yellow');
+      showResult('decorator-result', html);
+    } catch(e) { alert('API Error: '+e.message); }
+    setBtn(btn, false);
+  }
+
+  // ── 3. Strategy ───────────────────────────────────────────────────────────────
+  async function runStrategy() {
+    const btn = event.target;
+    setBtn(btn, true);
+    try {
+      const data = await callAPI('/api/checkout', {
+        subtotal:  parseFloat(document.getElementById('s-total').value),
+        strategy:  document.getElementById('s-strategy').value,
+      });
+      let html = kv('Pattern', 'Strategy — get_strategy(key).apply_discount()', 'accent');
+      html += kv('Strategy Used', data.strategy_used, 'yellow');
+      html += kv('Subtotal', `$${data.subtotal.toFixed(2)}`);
+      html += kv('Final Price', `$${data.final_price.toFixed(2)}`, 'green');
+      html += kv('You Save', `$${data.savings.toFixed(2)}`, data.savings > 0 ? 'red' : '');
+      showResult('strategy-result', html);
+    } catch(e) { alert('API Error: '+e.message); }
+    setBtn(btn, false);
+  }
+
+  // ── 4. Observer ───────────────────────────────────────────────────────────────
+  async function runObserver() {
+    const btn = event.target;
+    setBtn(btn, true);
+    try {
+      const data = await callAPI('/api/update-order-status', {
+        order_id: document.getElementById('o-id').value,
+        status:   document.getElementById('o-status').value,
+        customer: document.getElementById('o-customer').value,
+        phone:    document.getElementById('o-phone').value,
+        product:  document.getElementById('o-product').value,
+        total:    parseFloat(document.getElementById('o-total').value),
+      });
+      let html = kv('Pattern', 'Observer — OrderSubject.change_status()', 'accent');
+      html += kv('Order ID', data.order_id);
+      html += kv('New Status', data.new_status, 'yellow');
+      html += kv('Observers Notified', `${data.notifications_fired} observers fired`, 'green');
+      html += `<div style="margin-top:14px;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Notification Log</div>`;
+      data.logs.forEach(log => { html += `<div class="log-line">${log}</div>`; });
+      showResult('observer-result', html);
+    } catch(e) { alert('API Error: '+e.message); }
+    setBtn(btn, false);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block extra_head %}
+<style>
+  /* ── Hero ─────────────────────────────────────────────────── */
+  .hero-wrap {
+    position: relative; overflow: hidden;
+    min-height: calc(100vh - var(--nav-h));
+    display: flex; align-items: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 20%, rgba(79,124,255,.13) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(0,229,176,.08) 0%, transparent 55%);
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(79,124,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,124,255,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 80%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 80px 28px 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,124,255,.1); border: 1px solid rgba(79,124,255,.25);
+    padding: 6px 14px; border-radius: 99px; margin-bottom: 24px;
+    font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
+  }
+  .hero-eyebrow::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); animation: pulse 2s infinite; }
+  .hero-title { font-size: 3.4rem; font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; }
+  .hero-title .line2 { color: var(--accent); }
+  .hero-title .line3 { color: var(--accent-g); }
+  .hero-sub { color: var(--muted2); font-size: 1.05rem; line-height: 1.7; margin-bottom: 36px; max-width: 440px; }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-stats { display: flex; gap: 32px; margin-top: 48px; }
+  .stat-item { }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--text); }
+  .stat-label { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── Hero visual (right side) ─────────────────────────────── */
+  .hero-visual {
+    position: relative; display: flex; justify-content: center; align-items: center;
+  }
+  .code-window {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    width: 100%; max-width: 460px;
+    box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(79,124,255,.1);
+    animation: float 6s ease-in-out infinite;
+  }
+  .code-titlebar {
+    background: var(--card2); padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width:10px; height:10px; border-radius:50%; }
+  .dot-r { background:#ff5f57; } .dot-y { background:#febc2e; } .dot-g { background:#28c840; }
+  .code-fname { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--muted); margin-left: 8px; }
+  .code-body { padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: .78rem; line-height: 1.7; }
+  .ck  { color: #c792ea; } /* keyword */
+  .cc  { color: #82aaff; } /* class/func */
+  .cs  { color: #c3e88d; } /* string */
+  .cm  { color: #546e7a; } /* comment */
+  .cn  { color: var(--accent-g); } /* number */
+  .cp  { color: var(--accent-y); } /* param */
+
+  /* ── Floating badges ──────────────────────────────────────── */
+  .float-badge {
+    position: absolute; background: var(--card2); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: .78rem; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    white-space: nowrap;
+  }
+  .float-badge .dot2 { width: 8px; height: 8px; border-radius: 50%; }
+  .fb1 { top: 10%; right: -10px; animation: float 5s ease-in-out infinite; }
+  .fb2 { bottom: 20%; left: -20px; animation: float 7s ease-in-out infinite reverse; }
+
+  /* ── Features grid ────────────────────────────────────────── */
+  .features-section { background: var(--surface); }
+  .section-label {
+    text-align: center; margin-bottom: 56px;
+  }
+  .section-label h2 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.8px; margin-top: 12px; }
+  .section-label p  { color: var(--muted2); margin-top: 12px; max-width: 480px; margin-inline: auto; }
+  .features-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+  .feat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .feat-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,.3); }
+  .feat-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 1.4rem;
+    margin-bottom: 18px;
+  }
+  .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .feat-card p  { font-size: .85rem; color: var(--muted2); line-height: 1.6; }
+  .feat-tag { margin-top: 14px; }
+
+  /* ── How it works ─────────────────────────────────────────── */
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; position: relative; }
+  .steps::before {
+    content: ''; position: absolute;
+    top: 32px; left: calc(100%/6); right: calc(100%/6); height: 1px;
+    background: linear-gradient(90deg, var(--border), var(--accent), var(--border));
+  }
+  .step { text-align: center; padding: 0 24px; }
+  .step-num {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--accent);
+    display: grid; place-items: center; margin: 0 auto 20px;
+    font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--accent);
+    position: relative; z-index: 1;
+    box-shadow: 0 0 0 8px var(--bg);
+  }
+  .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .step p  { font-size: .85rem; color: var(--muted2); line-height: 1.6; }
+
+  /* ── Pattern cards ────────────────────────────────────────── */
+  .pattern-preview-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+  .pp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+    display: flex; gap: 20px; align-items: flex-start;
+    transition: border-color .2s, transform .2s;
+  }
+  .pp-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+  .pp-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-size: 1.6rem; flex-shrink:0; }
+  .pp-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+  .pp-card p  { font-size: .85rem; color: var(--muted2); line-height: 1.6; }
+  .pp-card .pp-type { margin-top: 10px; }
+
+  /* ── CTA Banner ───────────────────────────────────────────── */
+  .cta-banner {
+    background: linear-gradient(135deg, rgba(79,124,255,.12) 0%, rgba(0,229,176,.08) 100%);
+    border: 1px solid rgba(79,124,255,.2);
+    border-radius: var(--radius); padding: 56px 48px;
+    text-align: center;
+  }
+  .cta-banner h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; }
+  .cta-banner p  { color: var(--muted2); margin-bottom: 28px; }
+
+  /* ── Tech stack strip ─────────────────────────────────────── */
+  .tech-strip { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+  .tech-pill {
+    background: var(--card); border: 1px solid var(--border2);
+    padding: 8px 18px; border-radius: 99px;
+    font-size: .82rem; font-weight: 600; color: var(--muted2);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  @media(max-width:900px) {
+    .hero-inner { grid-template-columns:1fr; gap:40px; }
+    .hero-visual { display:none; }
+    .hero-title  { font-size:2.4rem; }
+    .features-grid { grid-template-columns:repeat(2,1fr); }
+    .steps { grid-template-columns:1fr; gap:32px; }
+    .steps::before { display:none; }
+    .pattern-preview-grid { grid-template-columns:1fr; }
+  }
+  @media(max-width:500px) {
+    .features-grid { grid-template-columns:1fr; }
+    .hero-stats { gap:20px; }
+    .hero-title { font-size:2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════ HERO ══════════════════════════════════════════════════════════ -->
+<section class="hero-wrap">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow anim-up">SDA Design Patterns · Flask + Python</div>
+      <h1 class="hero-title anim-up d1">
+        Advanced<br>
+        <span class="line2">E-Commerce</span><br>
+        <span class="line3">Engine</span>
+      </h1>
+      <p class="hero-sub anim-up d2">
+        A production-grade demonstration of 4 Gang-of-Four design patterns — Factory Method, Decorator, Strategy, and Observer — implemented in a real Flask application with live interactive demos.
+      </p>
+      <div class="hero-btns anim-up d3">
+        <a href="/patterns" class="btn btn-primary">Explore Demos →</a>
+        <a href="/docs"     class="btn btn-outline">Read Docs</a>
+      </div>
+      <div class="hero-stats anim-up d4">
+        <div class="stat-item">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Design Patterns</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Concrete Classes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">SOLID Compliant</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual anim-in d2">
+      <div class="float-badge fb1">
+        <span class="dot2" style="background:var(--accent-g)"></span>
+        4 Observers notified ✓
+      </div>
+      <div class="float-badge fb2">
+        <span class="dot2" style="background:var(--accent)"></span>
+        Factory → VendorUser
+      </div>
+      <div class="code-window">
+        <div class="code-titlebar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="code-fname">core/patterns/factory.py</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Factory Method Pattern</span>
+<span class="ck">class</span> <span class="cc">AccountFactory</span>:
+
+  <span class="ck">@classmethod</span>
+  <span class="ck">def</span> <span class="cc">create_user</span>(
+    <span class="ck">cls</span>,
+    <span class="cp">user_type</span>: <span class="ck">str</span>,
+    <span class="cp">name</span>: <span class="ck">str</span>,
+  ) -> <span class="cc">UserInterface</span>:
+
+    klass = cls._registry[user_type]
+    <span class="ck">return</span> klass(<span class="cp">name</span>=name)
+
+<span class="cm"># Client code — zero coupling</span>
+user = AccountFactory.create_user(
+  <span class="cs">"vendor"</span>, <span class="cs">"Sara Ahmed"</span>
+)
+<span class="cm"># → VendorUser instance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ══════════ FEATURES ══════════════════════════════════════════════════════ -->
+<section class="section features-section">
+  <div class="container">
+    <div class="section-label">
+      <span class="tag tag-blue">Core Features</span>
+      <h2>Everything in One Project</h2>
+      <p>A complete, modular Flask application demonstrating enterprise-grade software architecture.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card anim-up">
+        <div class="feat-icon" style="background:rgba(79,124,255,.12)">🏭</div>
+        <h3>Factory Method</h3>
+        <p>Dynamically instantiates Customer, Vendor, and Admin user objects — fully decoupled from client code.</p>
+        <div class="feat-tag"><span class="tag tag-blue">Creational</span></div>
+      </div>
+      <div class="feat-card anim-up d1">
+        <div class="feat-icon" style="background:rgba(0,229,176,.12)">🎁</div>
+        <h3>Decorator</h3>
+        <p>Chains Express Delivery, Insurance, Gift Wrap, and Carbon offsets onto any order at runtime.</p>
+        <div class="feat-tag"><span class="tag tag-green">Structural</span></div>
+      </div>
+      <div class="feat-card anim-up d2">
+        <div class="feat-icon" style="background:rgba(255,92,92,.12)">💡</div>
+        <h3>Strategy</h3>
+        <p>Swaps discount algorithms (Black Friday, Seasonal, First Order) without touching the checkout pipeline.</p>
+        <div class="feat-tag"><span class="tag tag-red">Behavioral</span></div>
+      </div>
+      <div class="feat-card anim-up d3">
+        <div class="feat-icon" style="background:rgba(255,203,71,.12)">📡</div>
+        <h3>Observer</h3>
+        <p>Broadcasts order status changes to Email, SMS, Warehouse, and Analytics observers simultaneously.</p>
+        <div class="feat-tag"><span class="tag tag-yellow">Behavioral</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW IT WORKS ══════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">
+      <span class="tag tag-green">Architecture</span>
+      <h2>How It Works</h2>
+      <p>A clean 3-layer modular structure that follows SOLID principles throughout.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Define Interfaces</h3>
+        <p>Abstract Base Classes in <span class="mono" style="color:var(--accent);font-size:.82rem">core/interfaces.py</span> define the contract every pattern must follow.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Implement Patterns</h3>
+        <p>Concrete classes in <span class="mono" style="color:var(--accent);font-size:.82rem">core/patterns/</span> implement the ABCs with full business logic.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Expose via Flask</h3>
+        <p>Blueprint routes in <span class="mono" style="color:var(--accent);font-size:.82rem">routes/main.py</span> wire patterns to REST endpoints for the UI.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PATTERN PREVIEW ══════════════════════════════════════════════ -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-label">
+      <span class="tag tag-purple">Live Demos</span>
+      <h2>Four Patterns, One System</h2>
+      <p>Every pattern is visually demonstrable in the interactive demo page.</p>
+    </div>
+    <div class="pattern-preview-grid">
+      <div class="pp-card">
+        <div class="pp-icon" style="background:rgba(79,124,255,.1)">🏭</div>
+        <div>
+          <h3>Factory Method</h3>
+          <p>Select a role, hit "Create" — the Factory returns the correct UserInterface subclass with role-specific dashboard widgets and permissions.</p>
+          <div class="pp-type"><span class="tag tag-blue">Creational · AccountFactory</span></div>
+        </div>
+      </div>
+      <div class="pp-card">
+        <div class="pp-icon" style="background:rgba(0,229,176,.1)">🎁</div>
+        <div>
+          <h3>Decorator</h3>
+          <p>Check any add-ons and watch the order's description and price update live as each Decorator wraps the previous component.</p>
+          <div class="pp-type"><span class="tag tag-green">Structural · OrderDecorator</span></div>
+        </div>
+      </div>
+      <div class="pp-card">
+        <div class="pp-icon" style="background:rgba(255,92,92,.1)">💡</div>
+        <div>
+          <h3>Strategy</h3>
+          <p>Pick a discount strategy and enter any subtotal — the algorithm swaps cleanly and returns final price, savings, and the strategy label.</p>
+          <div class="pp-type"><span class="tag tag-red">Behavioral · DiscountStrategy</span></div>
+        </div>
+      </div>
+      <div class="pp-card">
+        <div class="pp-icon" style="background:rgba(255,203,71,.1)">📡</div>
+        <div>
+          <h3>Observer</h3>
+          <p>Change an order's status and instantly see Email, SMS, Warehouse, and Analytics observers fire their update() methods in the log.</p>
+          <div class="pp-type"><span class="tag tag-yellow">Behavioral · OrderSubject</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ════════════════════════════════════════════════════════ -->
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Ready to Explore the Patterns?</h2>
+      <p>Jump into the interactive demo — no setup required. All patterns run live in your browser.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="/patterns" class="btn btn-primary">Open Live Demo →</a>
+        <a href="/about"    class="btn btn-outline">Learn About the Project</a>
+      </div>
+    </div>
+    <div class="tech-strip">
+      <span class="tech-pill">🐍 Python 3.12</span>
+      <span class="tech-pill">⚗️ Flask 3.0</span>
+      <span class="tech-pill">🏗️ ABC / SOLID</span>
+      <span class="tech-pill">🎨 Gang of Four</span>
+      <span class="tech-pill">📐 Type Hints</span>
+      <span class="tech-pill">📝 Docstrings</span>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

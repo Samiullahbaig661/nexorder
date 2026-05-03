@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Documentation{% endblock %}
+{% block extra_head %}
+<style>
+  .page-hero { padding:64px 0 48px; text-align:center;
+    background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(0,229,176,.1) 0%, transparent 60%); }
+  .page-hero h1 { font-size:2.6rem; font-weight:800; letter-spacing:-1px; margin-top:14px; margin-bottom:14px; }
+
+  /* ── Doc layout ── */
+  .doc-layout { display:grid; grid-template-columns:240px 1fr; gap:40px; align-items:start; }
+  .doc-sidebar { position:sticky; top:calc(var(--nav-h) + 20px); }
+  .doc-nav { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+  .doc-nav h5 { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:0 0 12px; }
+  .doc-nav a { display:block; padding:8px 12px; color:var(--muted2); font-size:.88rem; border-radius:8px; transition:.15s; margin-bottom:2px; }
+  .doc-nav a:hover { color:var(--text); background:rgba(255,255,255,.05); }
+  .doc-nav a.active { color:var(--accent); background:rgba(79,124,255,.1); font-weight:600; }
+  .doc-nav .nav-sep { border:none; border-top:1px solid var(--border); margin:12px 0; }
+
+  /* ── Doc content ── */
+  .doc-section { margin-bottom:56px; scroll-margin-top:90px; }
+  .doc-section h2 { font-size:1.7rem; font-weight:800; letter-spacing:-.5px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .doc-section h3 { font-size:1.1rem; font-weight:700; margin:28px 0 10px; color:var(--text); }
+  .doc-section p  { color:var(--muted2); line-height:1.8; margin-bottom:14px; font-size:.92rem; }
+  .doc-section ul { padding-left:20px; color:var(--muted2); font-size:.92rem; line-height:2; }
+  .doc-section ul li { margin-bottom:4px; }
+
+  /* Code block */
+  .code-block {
+    background:var(--bg); border:1px solid var(--border);
+    border-radius:var(--radius-sm); overflow:hidden; margin:18px 0;
+  }
+  .code-block-header {
+    background:var(--card); padding:10px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--border);
+  }
+  .code-block-header span { font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--muted); }
+  .copy-btn {
+    background:rgba(79,124,255,.1); border:1px solid rgba(79,124,255,.2);
+    color:var(--accent); padding:3px 10px; border-radius:5px;
+    font-size:.72rem; font-weight:600; cursor:pointer; font-family:inherit;
+    transition:.15s;
+  }
+  .copy-btn:hover { background:rgba(79,124,255,.2); }
+  .code-block pre { padding:18px; font-family:'JetBrains Mono',monospace; font-size:.8rem; line-height:1.8; color:var(--muted2); overflow-x:auto; }
+  .ck { color:#c792ea; } .cc { color:#82aaff; } .cs { color:#c3e88d; } .cm { color:#546e7a; } .cp { color:var(--accent-y); } .cn { color:var(--accent-g); }
+
+  /* API table */
+  .api-table { width:100%; border-collapse:collapse; font-size:.85rem; margin:16px 0; }
+  .api-table th { text-align:left; padding:10px 14px; color:var(--muted); font-weight:700; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; border-bottom:2px solid var(--border2); }
+  .api-table td { padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .api-table tr:last-child td { border:none; }
+  .method-tag { padding:2px 8px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:700; }
+  .m-post { background:rgba(0,229,176,.12); color:var(--accent-g); }
+  .m-get  { background:rgba(79,124,255,.12); color:var(--accent); }
+  .endpoint { font-family:'JetBrains Mono',monospace; color:var(--accent); font-size:.82rem; }
+
+  @media(max-width:900px) {
+    .doc-layout { grid-template-columns:1fr; }
+    .doc-sidebar { display:none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="tag tag-green">Documentation</span>
+    <h1>Architecture Reference</h1>
+    <p style="color:var(--muted2)">Complete guide to NexOrder's design patterns, API endpoints, and code structure.</p>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<section class="section">
+<div class="container">
+<div class="doc-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="doc-sidebar">
+    <div class="doc-nav">
+      <h5>Getting Started</h5>
+      <a href="#quickstart" class="active">Quick Start</a>
+      <a href="#structure">File Structure</a>
+      <hr class="nav-sep"/>
+      <h5>Patterns</h5>
+      <a href="#factory">Factory Method</a>
+      <a href="#decorator">Decorator</a>
+      <a href="#strategy">Strategy</a>
+      <a href="#observer">Observer</a>
+      <hr class="nav-sep"/>
+      <h5>API</h5>
+      <a href="#api-ref">API Reference</a>
+    </div>
+  </aside>
+
+  <!-- ── Content ──────────────────────────────────────────────────────── -->
+  <div class="doc-content">
+
+    <div class="doc-section" id="quickstart">
+      <h2>⚡ Quick Start</h2>
+      <p>Clone the project, install the single dependency, and run the Flask dev server:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre>cd nexorder
+pip install flask
+python app.py
+<span class="cm"># → Running on http://127.0.0.1:5000</span></pre>
+      </div>
+      <p>Open <code style="color:var(--accent)">http://127.0.0.1:5000</code> in your browser. You will land on the Home page. Navigate to <strong>Patterns</strong> to try each demo interactively.</p>
+    </div>
+
+    <div class="doc-section" id="structure">
+      <h2>📁 File Structure</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span>project layout</span></div>
+        <pre><span class="cc">nexorder/</span>
+├── <span class="cn">app.py</span>                  <span class="cm"># Flask app factory + entry point</span>
+├── requirements.txt
+│
+├── <span class="cc">core/</span>
+│   ├── <span class="cp">interfaces.py</span>          <span class="cm"># All ABCs — the contracts</span>
+│   └── <span class="cc">patterns/</span>
+│       ├── <span class="cs">factory.py</span>         <span class="cm"># ① Factory Method</span>
+│       ├── <span class="cs">decorator.py</span>       <span class="cm"># ② Decorator Pattern</span>
+│       ├── <span class="cs">strategy.py</span>        <span class="cm"># ③ Strategy Pattern</span>
+│       └── <span class="cs">observer.py</span>        <span class="cm"># ④ Observer Pattern</span>
+│
+├── <span class="cc">routes/</span>
+│   └── <span class="cs">main.py</span>               <span class="cm"># Flask Blueprint · REST endpoints</span>
+│
+└── <span class="cc">templates/</span>
+    ├── <span class="cp">base.html</span>             <span class="cm"># Shared layout, navbar, footer</span>
+    ├── home.html
+    ├── about.html
+    ├── patterns.html
+    ├── docs.html
+    └── contact.html</pre>
+      </div>
+    </div>
+
+    <div class="doc-section" id="factory">
+      <h2>🏭 Factory Method</h2>
+      <p><strong style="color:var(--text)">Pattern type:</strong> Creational &nbsp;·&nbsp; <strong style="color:var(--text)">File:</strong> <code style="color:var(--accent)">core/patterns/factory.py</code></p>
+      <p>The Factory Method defines an interface for creating objects but lets subclasses (or a registry) decide which class to instantiate. In NexOrder, <code>AccountFactory.create_user()</code> accepts a role string and returns the appropriate <code>UserInterface</code> instance.</p>
+      <h3>Class Hierarchy</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span>core/patterns/factory.py</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="ck">from</span> core.interfaces <span class="ck">import</span> <span class="cc">UserInterface</span>
+
+<span class="ck">class</span> <span class="cc">CustomerUser</span>(<span class="cc">UserInterface</span>): ...
+<span class="ck">class</span> <span class="cc">VendorUser</span>(<span class="cc">UserInterface</span>): ...
+<span class="ck">class</span> <span class="cc">AdminUser</span>(<span class="cc">UserInterface</span>): ...
+
+<span class="ck">class</span> <span class="cc">AccountFactory</span>:
+    _registry = {
+        <span class="cs">"customer"</span>: <span class="cc">CustomerUser</span>,
+        <span class="cs">"vendor"</span>:   <span class="cc">VendorUser</span>,
+        <span class="cs">"admin"</span>:    <span class="cc">AdminUser</span>,
+    }
+
+    <span class="ck">@classmethod</span>
+    <span class="ck">def</span> <span class="cc">create_user</span>(<span class="ck">cls</span>, <span class="cp">user_type</span>: str, <span class="cp">name</span>: str, <span class="cp">email</span>: str) -> <span class="cc">UserInterface</span>:
+        klass = cls._registry[user_type]
+        <span class="ck">return</span> klass(<span class="cp">name</span>=name, <span class="cp">email</span>=email)</pre>
+      </div>
+      <p><strong style="color:var(--text)">SOLID principle:</strong> Dependency Inversion — routes/main.py imports only <code>AccountFactory</code> and <code>UserInterface</code>, never a concrete class.</p>
+    </div>
+
+    <div class="doc-section" id="decorator">
+      <h2>🎁 Decorator Pattern</h2>
+      <p><strong style="color:var(--text)">Pattern type:</strong> Structural &nbsp;·&nbsp; <strong style="color:var(--text)">File:</strong> <code style="color:var(--accent)">core/patterns/decorator.py</code></p>
+      <p>Decorators wrap a component object to add behaviour at runtime. <code>BaseOrder</code> is the leaf. Any <code>OrderDecorator</code> subclass wraps the previous component, extending cost and description.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>decorator chain example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="ck">from</span> core.patterns.decorator <span class="ck">import</span> build_order
+
+order = build_order(
+    <span class="cs">"Laptop"</span>, <span class="cn">999.0</span>,
+    [<span class="cs">"express"</span>, <span class="cs">"insurance"</span>, <span class="cs">"gift_wrap"</span>]
+)
+<span class="cc">print</span>(order.get_description())
+<span class="cm"># → Laptop + Express Delivery + Shipment Insurance + Gift Wrap</span>
+<span class="cc">print</span>(order.get_cost())
+<span class="cm"># → 1039.28</span></pre>
+      </div>
+    </div>
+
+    <div class="doc-section" id="strategy">
+      <h2>💡 Strategy Pattern</h2>
+      <p><strong style="color:var(--text)">Pattern type:</strong> Behavioral &nbsp;·&nbsp; <strong style="color:var(--text)">File:</strong> <code style="color:var(--accent)">core/patterns/strategy.py</code></p>
+      <p>Strategy encapsulates interchangeable algorithms behind a common interface. The checkout pipeline calls <code>strategy.apply_discount(total)</code> — it never knows which concrete algorithm runs.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>strategy usage</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="ck">from</span> core.patterns.strategy <span class="ck">import</span> get_strategy
+
+strategy = get_strategy(<span class="cs">"black_friday"</span>)
+final = strategy.apply_discount(<span class="cn">200.0</span>)
+<span class="cm"># → 140.0  (30% off)</span></pre>
+      </div>
+      <h3>Available Strategies</h3>
+      <ul>
+        <li><code>none</code> — NoDiscount (pass-through)</li>
+        <li><code>black_friday</code> — BlackFridayDiscount (30% off)</li>
+        <li><code>first_order</code> — FirstOrderDiscount (15% off)</li>
+        <li><code>seasonal</code> — SeasonalSaleDiscount (5–20% tiered)</li>
+        <li><code>percent_10</code> — PercentageDiscount(10)</li>
+        <li><code>flat_20</code> — FlatDiscount(20)</li>
+      </ul>
+    </div>
+
+    <div class="doc-section" id="observer">
+      <h2>📡 Observer Pattern</h2>
+      <p><strong style="color:var(--text)">Pattern type:</strong> Behavioral &nbsp;·&nbsp; <strong style="color:var(--text)">File:</strong> <code style="color:var(--accent)">core/patterns/observer.py</code></p>
+      <p><code>OrderSubject</code> is the publisher. Four concrete observers attach at startup. When <code>change_status()</code> is called, every observer's <code>update()</code> fires, returning a log message.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>observer usage</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="ck">from</span> core.patterns.observer <span class="ck">import</span> build_default_subject
+
+subject = build_default_subject(<span class="cs">"ORD-001"</span>)
+logs = subject.change_status(<span class="cs">"shipped"</span>, {
+    <span class="cs">"customer"</span>: <span class="cs">"Ali"</span>, <span class="cs">"phone"</span>: <span class="cs">"+92-300-xxx"</span>,
+    <span class="cs">"product"</span>:  <span class="cs">"Laptop"</span>, <span class="cs">"total"</span>: <span class="cn">1050</span>
+})
+<span class="cm"># logs → 4 notification strings from Email, SMS, Warehouse, Analytics</span></pre>
+      </div>
+    </div>
+
+    <div class="doc-section" id="api-ref">
+      <h2>🔌 API Reference</h2>
+      <p>All endpoints accept and return JSON. CORS is not configured — use from the same origin.</p>
+      <table class="api-table">
+        <tr><th>Method</th><th>Endpoint</th><th>Pattern</th><th>Description</th></tr>
+        <tr><td><span class="method-tag m-post">POST</span></td><td class="endpoint">/api/create-user</td><td>Factory</td><td>Create a typed User object by role.</td></tr>
+        <tr><td><span class="method-tag m-post">POST</span></td><td class="endpoint">/api/build-order</td><td>Decorator</td><td>Build a decorated order with add-ons.</td></tr>
+        <tr><td><span class="method-tag m-post">POST</span></td><td class="endpoint">/api/checkout</td><td>Strategy</td><td>Apply a discount strategy to a subtotal.</td></tr>
+        <tr><td><span class="method-tag m-post">POST</span></td><td class="endpoint">/api/update-order-status</td><td>Observer</td><td>Change order status and broadcast to observers.</td></tr>
+        <tr><td><span class="method-tag m-get">GET</span></td><td class="endpoint">/api/meta</td><td>All</td><td>Returns all available options (roles, decorators, strategies, statuses).</td></tr>
+      </table>
+    </div>
+
+  </div><!-- /doc-content -->
+</div>
+</div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(code).then(()=>{ btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1500); });
+}
+</script>
+{% endblock %}

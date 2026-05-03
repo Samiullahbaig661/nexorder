@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block extra_head %}
+<style>
+  .page-hero { padding:64px 0 48px; text-align:center;
+    background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,92,92,.09) 0%, transparent 60%); }
+  .page-hero h1 { font-size:2.6rem; font-weight:800; letter-spacing:-1px; margin-top:14px; margin-bottom:14px; }
+
+  .contact-grid { display:grid; grid-template-columns:3fr 2fr; gap:36px; align-items:start; }
+
+  /* ── Form ── */
+  .contact-form-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:36px;
+  }
+  .contact-form-card h2 { font-size:1.4rem; font-weight:800; margin-bottom:6px; }
+  .contact-form-card .sub { color:var(--muted2); font-size:.88rem; margin-bottom:28px; }
+  .field { margin-bottom:20px; }
+  .field label { display:block; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:7px; }
+  .field input, .field select, .field textarea {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    color:var(--text); border-radius:10px; padding:12px 14px;
+    font-family:inherit; font-size:.92rem; outline:none; transition:border .2s;
+    resize:vertical;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color:var(--accent); }
+  .field input::placeholder, .field textarea::placeholder { color:var(--muted); }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .submit-btn {
+    width:100%; padding:14px; border:none; border-radius:10px;
+    background:var(--accent); color:#fff;
+    font-family:inherit; font-size:1rem; font-weight:700;
+    cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .submit-btn:hover { background:#6b8fff; transform:translateY(-1px); box-shadow:0 8px 24px rgba(79,124,255,.35); }
+  .success-msg {
+    display:none; background:rgba(0,229,176,.1); border:1px solid rgba(0,229,176,.25);
+    border-radius:10px; padding:16px 20px; color:var(--accent-g);
+    font-weight:600; font-size:.9rem; text-align:center; margin-top:16px;
+  }
+
+  /* ── Info cards ── */
+  .info-cards { display:flex; flex-direction:column; gap:14px; }
+  .info-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px;
+    transition:border-color .2s;
+  }
+  .info-card:hover { border-color:var(--border2); }
+  .info-card-icon { font-size:1.6rem; margin-bottom:10px; }
+  .info-card h4 { font-size:.95rem; font-weight:700; margin-bottom:5px; }
+  .info-card p  { font-size:.84rem; color:var(--muted2); line-height:1.6; }
+  .info-card a  { color:var(--accent); font-weight:600; }
+
+  /* ── FAQ ── */
+  .faq-item {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); overflow:hidden; margin-bottom:12px;
+  }
+  .faq-q {
+    width:100%; background:none; border:none; color:var(--text);
+    padding:18px 22px; text-align:left; font-family:inherit; font-size:.92rem; font-weight:600;
+    cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+    transition:background .15s;
+  }
+  .faq-q:hover { background:rgba(255,255,255,.03); }
+  .faq-q .arrow { color:var(--muted); transition:transform .3s; }
+  .faq-a { max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .faq-a p { padding:0 22px 18px; color:var(--muted2); font-size:.88rem; line-height:1.7; }
+  .faq-item.open .faq-a { max-height:200px; }
+  .faq-item.open .arrow { transform:rotate(180deg); }
+
+  @media(max-width:900px) { .contact-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="tag tag-red">Contact</span>
+    <h1>Get In Touch</h1>
+    <p style="color:var(--muted2)">Have questions about the project, architecture, or patterns? We'd love to hear from you.</p>
+  </div>
+</section>
+<div class="glow-line"></div>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+
+      <!-- ── Contact Form ──────────────────────────────────────────────── -->
+      <div class="contact-form-card">
+        <h2>Send a Message</h2>
+        <div class="sub">Ask about the architecture, request a feature, or just say hello.</div>
+        <div class="field-row">
+          <div class="field">
+            <label>First Name</label>
+            <input type="text" placeholder="Ali"/>
+          </div>
+          <div class="field">
+            <label>Last Name</label>
+            <input type="text" placeholder="Hassan"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" placeholder="ali@example.com"/>
+        </div>
+        <div class="field">
+          <label>Subject</label>
+          <select>
+            <option>Question about a Design Pattern</option>
+            <option>Architecture Discussion</option>
+            <option>SOLID Principles</option>
+            <option>Flask / Python Help</option>
+            <option>General Feedback</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Message</label>
+          <textarea rows="5" placeholder="Your message here…"></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitForm(this)">
+          Send Message →
+        </button>
+        <div class="success-msg" id="successMsg">
+          ✓ Message sent! We'll get back to you within 24 hours.
+        </div>
+      </div>
+
+      <!-- ── Info + FAQ ────────────────────────────────────────────────── -->
+      <div>
+        <div class="info-cards" style="margin-bottom:28px">
+          <div class="info-card">
+            <div class="info-card-icon">📚</div>
+            <h4>Documentation</h4>
+            <p>Full architecture reference, code examples, and API docs available on the <a href="/docs">Docs page</a>.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🧪</div>
+            <h4>Live Demos</h4>
+            <p>Test every pattern interactively — no setup required. Visit the <a href="/patterns">Patterns page</a>.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🔗</div>
+            <h4>External Resources</h4>
+            <p><a href="https://refactoring.guru/design-patterns" target="_blank">Refactoring Guru</a> — excellent GoF pattern reference with visual diagrams.</p>
+          </div>
+        </div>
+
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;font-size:.78rem">FAQ</h3>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            What are the 4 patterns used? <span class="arrow">▾</span>
+          </button>
+          <div class="faq-a"><p>Factory Method (Creational), Decorator (Structural), Strategy (Behavioral), and Observer (Behavioral) — all from the Gang of Four Design Patterns book.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Why use ABCs instead of duck typing? <span class="arrow">▾</span>
+          </button>
+          <div class="faq-a"><p>Abstract Base Classes enforce contracts at definition time — if a concrete class forgets to implement a method, Python raises a TypeError immediately. It also makes IDE autocompletion and type checking reliable.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            How do I add a new Decorator? <span class="arrow">▾</span>
+          </button>
+          <div class="faq-a"><p>Subclass <code>OrderDecorator</code>, override <code>get_cost()</code> and <code>get_description()</code>, then add your key to <code>DECORATOR_REGISTRY</code> in decorator.py. No other file needs to change.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Can I add a new Observer? <span class="arrow">▾</span>
+          </button>
+          <div class="faq-a"><p>Yes — implement the <code>Observer</code> ABC and call <code>subject.attach(your_observer)</code>. The <code>OrderSubject</code> never needs to know what type of observer it is.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitForm(btn) {
+  btn.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .5s linear infinite"></span> Sending…';
+  btn.disabled = true;
+  setTimeout(()=>{
+    btn.innerHTML = '✓ Message Sent!';
+    document.getElementById('successMsg').style.display = 'block';
+  }, 1400);
+}
+function toggleFaq(btn) {
+  btn.closest('.faq-item').classList.toggle('open');
+}
+</script>
+{% endblock %}
